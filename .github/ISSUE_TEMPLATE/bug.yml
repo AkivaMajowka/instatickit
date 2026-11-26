@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in InstaticKit doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problem? Don't file it here; see SECURITY.md.
+        Leave out real keys, tokens, passwords, server addresses and site content.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: InstaticKit version
+      description: The release tag you installed, or the commit if you built from source.
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Where the affected site runs
+      options: [Docker host, Railway, Render, Not about a site]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Operation log or error
+      description: From the operation's page in InstaticKit, or `docker compose logs`. Secrets are redacted there, but check before pasting.
+      render: text

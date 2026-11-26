@@ -1,0 +1,17 @@
+{
+  "name": "@instatickit/drift",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@instatickit/db": "workspace:*",
+    "@instatickit/providers": "workspace:*",
+    "@instatickit/security": "workspace:*",
+    "@instatickit/shared": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  }
+}

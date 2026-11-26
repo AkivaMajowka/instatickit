@@ -1,0 +1,35 @@
+{
+  "name": "instatickit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "bun@1.3.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:db": "docker-compose -f deploy/docker-compose.dev.yml up -d --wait",
+    "dev:db:down": "docker-compose -f deploy/docker-compose.dev.yml down",
+    "dev:api": "bun run --cwd apps/api dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "db:generate": "bun run --cwd packages/db generate",
+    "db:migrate": "bun run --cwd packages/db migrate",
+    "build": "bun run --cwd apps/web build",
+    "typecheck": "tsc -p apps/api --noEmit && tsc -p apps/web --noEmit && tsc -p packages/db --noEmit && tsc -p packages/security --noEmit && tsc -p packages/shared --noEmit && tsc -p packages/providers --noEmit && tsc -p packages/instatic --noEmit && tsc -p packages/operations --noEmit && tsc -p packages/agent-protocol --noEmit && tsc -p packages/hosts --noEmit && tsc -p packages/drift --noEmit && tsc -p apps/agent --noEmit && tsc -p apps/worker --noEmit && tsc -p deploy --noEmit",
+    "test": "bun test --env-file=.env.test",
+    "check": "bun run typecheck && bun run test && bun run build && bun run test:docker",
+    "test:unit": "bun test packages/shared packages/security packages/providers packages/instatic packages/agent-protocol",
+    "dev:worker": "bun run --cwd apps/worker dev",
+    "test:docker": "TEST_DOCKER_SOCKET=${TEST_DOCKER_SOCKET:-/var/run/docker.sock} bun test apps/agent/test/docker.integration.test.ts apps/agent/test/edge.integration.test.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "7.0.2",
+    "@types/node": "24.19.2"
+  },
+  "overrides": {
+    "@types/node": "24.19.2"
+  }
+}

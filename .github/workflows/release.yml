@@ -1,0 +1,114 @@
+name: Release
+
+# Publishes a release when a version tag is pushed: `git tag v0.1.0 && git push origin v0.1.0`.
+# Tag a commit on main whose CI passed. The tag must match the root package.json version and
+# have a section in CHANGELOG.md. See docs/releasing.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check version and changelog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: version
+        name: The tag matches package.json and CHANGELOG.md
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(jq -r .version package.json)"
+          if [ "$tag" != "$pkg" ]; then echo "::error::Tag v$tag doesn't match package.json version $pkg"; exit 1; fi
+          if ! grep -q "^## \[$tag\]" CHANGELOG.md; then echo "::error::CHANGELOG.md has no section for [$tag]"; exit 1; fi
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+          case "$tag" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+
+  images:
+    name: Image (${{ matrix.image.name }})
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image:
+          - { name: instatickit, dockerfile: Dockerfile, title: "InstaticKit" }
+          - { name: instatickit-agent, dockerfile: deploy/agent.Dockerfile, title: "InstaticKit host agent" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: owner
+        run: echo "lc=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ steps.owner.outputs.lc }}/${{ matrix.image.name }}
+          # 0.1.0 and 0.1; "latest" only for releases that aren't pre-releases.
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ needs.check.outputs.prerelease == 'false' }}
+          flavor: latest=${{ needs.check.outputs.prerelease == 'false' }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.image.title }}
+            org.opencontainers.image.licenses=Apache-2.0
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.image.dockerfile }}
+          # amd64 only: the Instatic image the agent runs is amd64-only.
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: INSTATICKIT_COMMIT=${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+
+  release:
+    name: GitHub release
+    needs: [check, images]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '/^## \[/{ if (found) exit; if (index($0, "## [" v "]") == 1) { found=1; next } } found' CHANGELOG.md > notes.md
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          {
+            echo
+            echo "**Images:** \`ghcr.io/$owner/instatickit:$VERSION\`, \`ghcr.io/$owner/instatickit-agent:$VERSION\` (linux/amd64)."
+            echo "Install or upgrade: [docs/self-hosting.md](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/docs/self-hosting.md#upgrading)."
+          } >> notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "v$VERSION" --title "v$VERSION" --notes-file notes.md --verify-tag "${flags[@]}"

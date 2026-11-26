@@ -1,0 +1,15 @@
+name: Feature idea
+description: Suggest something InstaticKit should do
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you're trying to do
+      description: The problem, in terms of your sites. What do you do today instead?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help

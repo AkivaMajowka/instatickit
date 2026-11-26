@@ -1,0 +1,1 @@
+ALTER TABLE "operation_steps" ADD COLUMN "position" integer DEFAULT 0 NOT NULL;

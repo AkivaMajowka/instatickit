@@ -1,0 +1,34 @@
+# The InstaticKit agent alone, for an additional Docker host (not the server that
+# runs InstaticKit). See docs/self-hosting.md, "Adding another server".
+#
+#   docker compose -f deploy/agent-compose.yml up -d --build
+#   docker compose -f deploy/agent-compose.yml exec agent instatickit-agent enroll --token ike_...
+#
+# The agent connects out to InstaticKit over HTTPS; this server needs no open
+# port other than 80/443 for its sites.
+name: instatickit-agent
+
+services:
+  agent:
+    build:
+      context: ..
+      dockerfile: deploy/agent.Dockerfile
+    image: instatickit-agent:local
+    pull_policy: build
+    container_name: instatickit-agent
+    restart: unless-stopped
+    environment:
+      INSTATICKIT_URL: ${INSTATICKIT_URL:?set INSTATICKIT_URL to InstaticKit's https:// address}
+      AGENT_CONTAINER_NAME: instatickit-agent
+      EDGE_PROBE_ADDR: instatickit-edge:8099
+      EDGE_HTTP_PORT: ${EDGE_HTTP_PORT:-80}
+      EDGE_HTTPS_PORT: ${EDGE_HTTPS_PORT:-443}
+      ALLOW_DATA_DELETION: ${ALLOW_DATA_DELETION:-false}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - agent-state:/var/lib/instatickit-agent
+      # Read-only, for the free-disk check. The socket already grants far more than this.
+      - /var/lib/docker:/var/lib/docker:ro
+
+volumes:
+  agent-state:
