@@ -4,7 +4,7 @@ name: instatickit-dev
 
 services:
   postgres:
-    image: postgres:16.15-alpine
+    image: postgres:16.16-alpine
     environment:
       POSTGRES_USER: instatickit
       POSTGRES_PASSWORD: instatickit_dev
