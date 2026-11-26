@@ -3,6 +3,8 @@
 Run many [Instatic](https://github.com/corebunch/instatic) sites from one dashboard, on
 infrastructure you own.
 
+![The InstaticKit dashboard: four sites on a Docker server, Railway and Render, what needs attention, and recent activity](docs/images/dashboard.png)
+
 InstaticKit is a self-hosted control plane. It creates Instatic sites on your own Docker
 servers or in your own Railway or Render account, then lets you update, restart, back up and put
 domains on them from one place. Each site keeps its own process, database, uploads and secret key,
@@ -13,8 +15,6 @@ manage each one by hand.
 
 > **Status: beta (0.1).** It runs real sites, and every change is tested in CI against the real
 > Instatic image. Expect rough edges, and keep backups. InstaticKit is an independent project.
-
-![The InstaticKit dashboard: four sites on a Docker server, Railway and Render, what needs attention, and recent activity](docs/images/dashboard.png)
 
 ## What it does
 
