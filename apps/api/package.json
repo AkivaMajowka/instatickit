@@ -19,7 +19,7 @@
     "@instatickit/security": "workspace:*",
     "@instatickit/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.18",
+    "hono": "4.13.23",
     "zod": "4.6.7"
   },
   "devDependencies": {
