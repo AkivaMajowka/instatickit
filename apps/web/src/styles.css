@@ -622,6 +622,15 @@ legend,
   background: var(--overlay-10);
   color: var(--text);
 }
+.menu .menu-footer a {
+  display: inline;
+  padding: 0;
+  color: var(--text);
+  text-decoration: underline;
+}
+.menu .menu-footer a:hover {
+  background: none;
+}
 .menu-op {
   display: grid !important;
   grid-template-columns: auto minmax(0, 1fr);

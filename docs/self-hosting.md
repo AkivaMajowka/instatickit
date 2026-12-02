@@ -167,17 +167,20 @@ Re-encrypting existing rows is not built yet.
 
 ## Upgrade
 
-Your version is shown at the bottom of the account menu (your initials, top right). Read the
+**Settings → Updates** shows your version and says when a newer one is out, with the command to
+run. InstaticKit asks GitHub for its releases; it sends nothing about your workspace. Read the
 [changelog](../CHANGELOG.md) first: before 1.0, a release can include steps under **Upgrading**.
 
-**Published images.** Set the new `INSTATICKIT_VERSION` in `deploy/.env`, then:
+**Installed with the script.** Run the install command again.
+
+**By hand, published images.** Set the new `INSTATICKIT_VERSION` in `deploy/.env`, then:
 
 ```sh
 git pull   # updates the compose files to match the release
 docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.release.yml --env-file deploy/.env up -d
 ```
 
-**Built from the checkout:**
+**By hand, built from the checkout:**
 
 ```sh
 git pull

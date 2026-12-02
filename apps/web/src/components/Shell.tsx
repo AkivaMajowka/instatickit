@@ -1,4 +1,4 @@
-import type { AboutResponse, ListResponse, OperationSummaryDto } from "@instatickit/shared";
+import type { AboutResponse, InstaticKitUpdateResponse, ListResponse, OperationSummaryDto } from "@instatickit/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { operationLabel, timeAgo } from "../format";
@@ -93,20 +93,29 @@ function AccountMenu() {
             <SignOutIcon />
             Sign out
           </button>
-          <InstaticKitVersion />
+          <InstaticKitVersion onNavigate={() => setOpen(false)} />
         </div>
       )}
     </div>
   );
 }
 
-/** InstaticKit's own version, for bug reports and upgrades. */
-function InstaticKitVersion() {
+/** InstaticKit's own version, for bug reports, and the newer one when there is one. */
+function InstaticKitVersion({ onNavigate }: { onNavigate: () => void }) {
   const [about] = useResource<AboutResponse>("/about");
+  const [update] = useResource<InstaticKitUpdateResponse>("/instatickit/update");
   if (about.state !== "ready") return null;
   return (
     <div className="menu-footer small subtle" title={about.data.commit ? `Commit ${about.data.commit}` : undefined}>
       InstaticKit {about.data.version}
+      {update.state === "ready" && update.data.available && update.data.latest && (
+        <>
+          {" · "}
+          <Link to="/settings/updates" onClick={onNavigate}>
+            {update.data.latest.version} is out
+          </Link>
+        </>
+      )}
     </div>
   );
 }

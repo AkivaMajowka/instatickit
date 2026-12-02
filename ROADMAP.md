@@ -37,8 +37,8 @@ another server.
 - **Uptime checks and notifications** when a site goes down or changes outside InstaticKit.
 - **Email delivery** for invitations and password resets. Today InstaticKit shows the link for
   you to send.
-- **Updating InstaticKit from the dashboard**, in Settings, once there are published releases to
-  update to. Today you run the install script again.
+- **Updating InstaticKit from the dashboard** with a button. Today Settings → Updates says when a
+  new version is out and shows the command to run.
 - **Automated UI tests** for the dashboard's main flows.
 
 ## Planned
