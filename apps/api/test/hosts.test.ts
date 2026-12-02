@@ -277,6 +277,16 @@ describe("agent channel", () => {
     expect(await waitForAgentCommand(db, command.id)).toEqual({ status: "succeeded", result: { resources: [] } });
   });
 
+  test("a host whose agent never connected can be removed, and its token stops working", async () => {
+    const ctx = await setup();
+    const { host, enrollment } = await addHost(ctx.owner);
+    const response = await ctx.owner.post(`/api/v1/hosts/${host.id}/revoke`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ id: host.id, status: "revoked" });
+    const attempt = enrollAgent({ fetch: ctx.fetchViaApp, baseUrl: ORIGIN, token: enrollment.token, keys: generateAgentKeyPair(), facts });
+    await expect(attempt).rejects.toBeInstanceOf(InstaticKitError);
+  });
+
   test("a revoked host's agent is locked out", async () => {
     const ctx = await setup();
     const { hostId, client } = await enrolled(ctx);

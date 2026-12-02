@@ -43,7 +43,7 @@ const systemLabel = (host: HostDto) => [host.os, host.architecture, host.dockerV
 function HostCard({ host, sites, onChanged }: { host: HostDto; sites: number; onChanged: () => void }) {
   const { me } = useSession();
   const canManage = can(me.role, "hosts:manage");
-  const [revoking, setRevoking] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [enrollment, setEnrollment] = useState<EnrollmentDto | null>(null);
   const [checking, setChecking] = useState(false);
@@ -69,10 +69,10 @@ function HostCard({ host, sites, onChanged }: { host: HostDto; sites: number; on
       setReconnecting(false);
     }, [host.id]),
   );
-  const revoke = useSubmit(
+  const remove = useSubmit(
     useCallback(async () => {
       await api.post(`/hosts/${host.id}/revoke`);
-      setRevoking(false);
+      setRemoving(false);
       onChanged();
     }, [host.id, onChanged]),
   );
@@ -94,13 +94,6 @@ function HostCard({ host, sites, onChanged }: { host: HostDto; sites: number; on
         <>
           <p className="muted">Waiting for the agent on this host to enroll.</p>
           {enrollment && <Enrollment enrollment={enrollment} hostName={host.name} />}
-          {canManage && (
-            <div className="form-actions">
-              <button type="button" className="button-quiet" disabled={token.pending} onClick={() => void token.submit()}>
-                New enrollment token
-              </button>
-            </div>
-          )}
         </>
       )}
 
@@ -137,7 +130,17 @@ function HostCard({ host, sites, onChanged }: { host: HostDto; sites: number; on
         </details>
       )}
 
-      <FormError message={check.error ?? token.error ?? revoke.error} />
+      <FormError message={check.error ?? token.error ?? remove.error} />
+      {canManage && host.status === "pending_enrollment" && (
+        <div className="card-footer">
+          <button type="button" className="button-quiet" disabled={token.pending} onClick={() => void token.submit()}>
+            New enrollment token
+          </button>
+          <button type="button" className="button-ghost-danger" onClick={() => setRemoving(true)}>
+            Remove…
+          </button>
+        </div>
+      )}
       {canManage && (host.status === "online" || host.status === "offline") && (
         <div className="card-footer">
           {host.status === "online" && host.connected && (
@@ -148,8 +151,8 @@ function HostCard({ host, sites, onChanged }: { host: HostDto; sites: number; on
           <button type="button" className="button-quiet" onClick={() => setReconnecting(true)}>
             Reconnect…
           </button>
-          <button type="button" className="button-ghost-danger" onClick={() => setRevoking(true)}>
-            Revoke…
+          <button type="button" className="button-ghost-danger" onClick={() => setRemoving(true)}>
+            Remove…
           </button>
         </div>
       )}
@@ -169,18 +172,22 @@ function HostCard({ host, sites, onChanged }: { host: HostDto; sites: number; on
       </ConfirmDialog>
 
       <ConfirmDialog
-        open={revoking}
-        title={`Revoke ${host.name}?`}
-        confirmLabel="Revoke host"
+        open={removing}
+        title={`Remove ${host.name}?`}
+        confirmLabel="Remove server"
         danger
-        pending={revoke.pending}
-        onConfirm={() => void revoke.submit()}
-        onClose={() => setRevoking(false)}
+        pending={remove.pending}
+        onConfirm={() => void remove.submit()}
+        onClose={() => setRemoving(false)}
       >
-        <p>
-          The agent on this host is locked out immediately and its pending work is cancelled. Nothing on the host is deleted:
-          sites keep running, but InstaticKit can no longer manage them.
-        </p>
+        {host.status === "pending_enrollment" ? (
+          <p>No agent has connected yet. Its connection command stops working. Nothing changes on the server.</p>
+        ) : (
+          <p>
+            The agent on this server is locked out immediately and its pending work is cancelled. Nothing on the server is
+            deleted: sites keep running, but InstaticKit can no longer manage them.
+          </p>
+        )}
       </ConfirmDialog>
     </li>
   );
