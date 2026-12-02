@@ -132,11 +132,9 @@ jobs:
         run: |
           current="v$(jq -r .version package.json)"
           previous="$(git tag --list 'v*' --sort=-v:refname --merged HEAD | grep -vx "$current" | head -n 1 || true)"
-          # Before the first release: the rename to InstaticKit (#55) stands in for it, the oldest
-          # commit that can be upgraded in place.
-          baseline="bdba5e701da61a6c0f884ab295f60983f34d4793"
-          echo "ref=${previous:-$baseline}" >> "$GITHUB_OUTPUT"
-          echo "Upgrading from ${previous:-${baseline:-nothing yet: no release, no baseline}}"
+          # Empty until a second release exists: there is nothing to upgrade from yet.
+          echo "ref=$previous" >> "$GITHUB_OUTPUT"
+          echo "Upgrading from ${previous:-nothing yet: no previous release}"
       - name: Install the previous release with a real site, then upgrade to this commit
         if: steps.from.outputs.ref != ''
         env:
