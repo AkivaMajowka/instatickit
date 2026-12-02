@@ -1,0 +1,39 @@
+name: Install from a release
+
+# Installs a published release on a fresh machine as the README says: the install script from
+# its public URL, which downloads the release and runs the published images. Docker is removed
+# first, so the script has to install it too. Run it by hand after a release, once the GHCR
+# packages are public: Actions → Install from a release → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release to install (X.Y.Z), or latest
+        required: true
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install a release (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.2
+      - name: Remove Docker, so the install script has to install it
+        run: |
+          sudo systemctl stop docker.socket docker.service containerd.service || true
+          pkgs=$(dpkg-query -W -f '${Package}\n' | grep -E '^(docker|containerd|moby|runc)' || true)
+          # shellcheck disable=SC2086 # one package per word
+          [ -z "$pkgs" ] || sudo apt-get purge -y $pkgs
+          sudo rm -rf /var/lib/docker /var/lib/containerd /etc/docker
+          if command -v docker; then echo "Docker is still installed."; exit 1; fi
+      - name: Install as the README says, then run it again
+        env:
+          SMOKE_RELEASE: ${{ inputs.version }}
+        run: sudo -E env "PATH=$PATH" bun deploy/smoke/install-script-smoke.ts

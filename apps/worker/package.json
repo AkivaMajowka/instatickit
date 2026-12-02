@@ -1,0 +1,24 @@
+{
+  "name": "@instatickit/worker",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --env-file=../api/.env.local --watch src/index.ts",
+    "start": "bun run src/index.ts"
+  },
+  "dependencies": {
+    "@instatickit/agent-protocol": "workspace:*",
+    "@instatickit/db": "workspace:*",
+    "@instatickit/drift": "workspace:*",
+    "@instatickit/hosts": "workspace:*",
+    "@instatickit/instatic": "workspace:*",
+    "@instatickit/operations": "workspace:*",
+    "@instatickit/providers": "workspace:*",
+    "@instatickit/security": "workspace:*",
+    "@instatickit/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "zod": "4.6.7"
+  }
+}

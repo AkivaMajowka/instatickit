@@ -1,0 +1,14 @@
+# Secret scanning for the whole history (CI job "Secret scan").
+# Uses gitleaks' default rules. The allowlist names exact made-up values used in tests,
+# so a real secret in the same files is still reported.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Made-up keys and tokens in tests"
+regexes = [
+  # apps/agent/test/lifecycle.test.ts: base64 of "key-for-instance-a-thirty-two-bytes" and "-b-"
+  '''^a2V5LWZvci1pbnN0YW5jZS1[hi]LXRoaXJ0eS10d28tYnl0ZXM=$''',
+  # packages/security/test/redact.test.ts
+  '''^ghp_abcdef123456$''',
+]

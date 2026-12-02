@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/AkivaMajowka/instatickit/security/advisories/new
+    about: Report it privately, not as an issue.
+  - name: A problem with Instatic itself
+    url: https://github.com/corebunch/instatic/issues
+    about: The CMS, its editor and its plugins are a separate project.
+  - name: Questions and ideas
+    url: https://github.com/AkivaMajowka/instatickit/discussions
+    about: How to do something, or an idea to talk through before it becomes an issue.

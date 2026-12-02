@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InstaticKit: run many Instatic sites from one dashboard</title>
+  <meta name="description" content="InstaticKit is a self-hosted, open-source control plane for Instatic. Create, update, back up and put domains on many Instatic sites, on your own servers or in your own Railway and Render accounts.">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="InstaticKit: every Instatic project, one workspace">
+  <meta property="og:description" content="Run many Instatic sites from one dashboard, on infrastructure you own.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://instatickit.com/">
+  <meta property="og:image" content="https://instatickit.com/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="InstaticKit: every Instatic project, one workspace. The dashboard below the headline.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://instatickit.com/">
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">InstaticKit</a>
+      <nav aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#install">Install</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#docs">Docs</a>
+      </nav>
+      <a class="icon-link" href="https://github.com/AkivaMajowka/instatickit" aria-label="InstaticKit on GitHub" title="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <p class="eyebrow"><span class="pill">Beta · 0.1</span> Open source · Apache-2.0 · Self-hosted</p>
+        <h1>Every Instatic project.<br>One workspace.</h1>
+        <p class="lede">Run many <a href="https://github.com/corebunch/instatic">Instatic</a> sites from one dashboard, on infrastructure you own: your Docker servers, or your own Railway and Render accounts.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#install">Install InstaticKit</a>
+          <a class="button button-quiet" href="#demo" data-play>Watch the demo · 2 min</a>
+        </div>
+        <figure class="hero-shot" id="demo">
+          <button class="play" type="button" data-video="media/instatickit-demo.mp4" aria-label="Play the two-minute demo">
+            <img src="images/dashboard.png" width="1440" height="900" alt="The InstaticKit dashboard: four sites on a Docker server, Railway and Render, what needs attention, where each site runs, and recent activity.">
+            <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+            <span class="play-label" aria-hidden="true">Watch the demo · 2 min</span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <p class="kicker">What it does</p>
+        <h2>The busywork of running many sites, in one place</h2>
+        <p class="section-lede">For agencies, freelancers and teams who run more than one Instatic site and don't want to manage each one by hand.</p>
+
+        <div class="grid">
+          <article class="card">
+            <h3>Create sites the official way</h3>
+            <p>Each site follows Instatic's own setup for where it runs: a pinned release, its own storage, database and encryption key. SQLite, or Postgres next to it.</p>
+          </article>
+          <article class="card">
+            <h3>Update in one click</h3>
+            <p>Move a site to a new Instatic release, restart or stop it. Its data and key are kept, and every step is logged.</p>
+          </article>
+          <article class="card">
+            <h3>Backups and restore</h3>
+            <p>Back up a Docker site and restore it, checked against the site's own key first. Railway backups and Render snapshots from the same page.</p>
+          </article>
+          <article class="card">
+            <h3>Custom domains with HTTPS</h3>
+            <p>It shows the DNS record to add, checks it, gets the certificate and updates the site's allowed origins.</p>
+          </article>
+          <article class="card">
+            <h3>Notices changes made elsewhere</h3>
+            <p>A container removed by hand or a service deleted in Railway shows up as a changed site, with what's missing and a fix to choose.</p>
+          </article>
+          <article class="card">
+            <h3>Private until set up</h3>
+            <p>On Docker servers a new site stays behind a holding page until its Instatic setup is done, so nobody else can claim it.</p>
+          </article>
+          <article class="card">
+            <h3>Bring in what you already run</h3>
+            <p>Find Instatic sites already running in a Railway or Render account and manage them, without changing them at the provider.</p>
+          </article>
+          <article class="card">
+            <h3>Made for a team</h3>
+            <p>Owners, admins, developers and viewers, invitation links, and an activity log of who did what.</p>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Where it works today</caption>
+            <thead>
+              <tr><th scope="col"></th><th scope="col"><span class="dot docker"></span>Docker server</th><th scope="col"><span class="dot railway"></span>Railway</th><th scope="col"><span class="dot render"></span>Render</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Create, update, restart, stop, delete</th><td class="yes">Tested</td><td class="yes">Tested</td><td class="yes">Tested</td></tr>
+              <tr><th scope="row">Status, health and recent logs</th><td class="yes">Tested</td><td class="yes">Tested</td><td class="yes">Tested</td></tr>
+              <tr><th scope="row">Notice changes made outside</th><td class="yes">Tested</td><td class="yes">Tested</td><td class="yes">Tested</td></tr>
+              <tr><th scope="row">Bring in an existing site</th><td class="no">n/a</td><td class="yes">Tested</td><td class="yes">Tested</td></tr>
+              <tr><th scope="row">Postgres instead of SQLite</th><td class="yes">Tested</td><td class="yes">Tested</td><td class="no">Later</td></tr>
+              <tr><th scope="row">Backups and restore</th><td class="yes">Tested, on the server</td><td class="beta">Beta, Pro plan</td><td class="yes">Tested, daily snapshots</td></tr>
+              <tr><th scope="row">Custom domains with HTTPS</th><td class="yes">Tested</td><td class="yes">Tested, paid plans</td><td class="beta">Beta</td></tr>
+              <tr><th scope="row">Private until setup is done</th><td class="yes">Tested</td><td class="no">Warning only</td><td class="no">Warning only</td></tr>
+            </tbody>
+          </table>
+          <p class="note"><strong>Tested</strong> means exercised against the real service. <strong>Beta</strong> means built and tested against the provider's API reference and a fake, not yet end to end on a real account.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="tour">
+      <div class="wrap">
+        <p class="kicker">A look inside</p>
+        <h2>Built to be read at a glance</h2>
+        <div class="shots">
+          <figure>
+            <img src="images/site.png" width="1440" height="900" loading="lazy" alt="A site's page: status, health, backups, its Instatic version, and the steps of the last change.">
+            <figcaption>A site: its state, version and the steps of every change.</figcaption>
+          </figure>
+          <figure>
+            <img src="images/hosting.png" width="1440" height="900" loading="lazy" alt="Hosting: a Docker server, a Railway account and a Render account, with their plans and limits.">
+            <figcaption>Hosting: your servers and accounts, and what each plan allows.</figcaption>
+          </figure>
+          <figure>
+            <img src="images/projects.png" width="1440" height="900" loading="lazy" alt="Projects: every site, where it runs and whether it's healthy.">
+            <figcaption>Projects: every site, where it runs, and whether it's healthy.</figcaption>
+          </figure>
+          <figure>
+            <img src="images/new-project.png" width="1440" height="900" loading="lazy" alt="New project: choose where the site runs and its database.">
+            <figcaption>New project: where it runs, what that costs, and its database.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <p class="kicker">How it works</p>
+        <h2>A control plane, not a host</h2>
+        <div class="diagram" role="img" aria-label="You use InstaticKit's dashboard. InstaticKit sends signed commands to an agent on each Docker server, which runs the sites in containers, and uses your Railway token and Render API key to run sites there.">
+          <div class="node node-you">You</div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="node node-kit">InstaticKit<small>dashboard, API, worker</small></div>
+          <div class="fan" aria-hidden="true"></div>
+          <div class="targets">
+            <div class="node">Agent on your server<small>signed commands; it connects out</small></div>
+            <div class="node">Your Railway account<small>with your token</small></div>
+            <div class="node">Your Render account<small>with your API key</small></div>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <article class="card">
+            <h3>Sites don't depend on it</h3>
+            <p>InstaticKit never serves your sites. Each one has its own process, database, uploads and key, and keeps running if InstaticKit is down.</p>
+          </article>
+          <article class="card">
+            <h3>No remote Docker access</h3>
+            <p>A small agent on each server connects out and runs only a fixed set of checked commands, on resources it labelled. No open port, no remote shell.</p>
+          </article>
+          <article class="card">
+            <h3>Every change is an operation</h3>
+            <p>Changes run as durable operations with steps, logs and safe retries, so a restart halfway through never leaves duplicates.</p>
+          </article>
+        </div>
+        <p class="more"><a href="https://github.com/AkivaMajowka/instatickit/blob/main/ARCHITECTURE.md">Read the architecture</a> · <a href="https://github.com/AkivaMajowka/instatickit/blob/main/SECURITY.md">The security model</a></p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="install">
+      <div class="wrap">
+        <p class="kicker">Self-hosting</p>
+        <h2>Yours to run, yours to own</h2>
+        <div class="split">
+          <div>
+            <p>On a fresh Ubuntu or Debian server (amd64), as root:</p>
+            <div class="code">
+              <div class="code-head"><span>Shell</span><button class="copy" type="button" data-copy="install-command">Copy</button></div>
+              <pre><code id="install-command">curl -fsSL https://raw.githubusercontent.com/AkivaMajowka/instatickit/main/deploy/install.sh | sudo sh</code></pre>
+            </div>
+            <p class="muted">It installs Docker if needed, generates the secrets, starts InstaticKit and prints its address and a setup code. It works before you have DNS; add your own domain later. The server it runs on connects itself, ready for sites.</p>
+            <p class="more"><a href="https://github.com/AkivaMajowka/instatickit/blob/main/docs/self-hosting.md">The self-hosting guide</a></p>
+          </div>
+          <ul class="checks">
+            <li><strong>Your servers, your accounts, your bill.</strong> Hosting is paid to your providers directly. InstaticKit itself is free.</li>
+            <li><strong>Secrets stay with you.</strong> Site keys and provider tokens are encrypted with a master key that only your install has.</li>
+            <li><strong>No telemetry.</strong> It talks only to the providers you connect, GitHub (Instatic's releases and images) and Let's Encrypt.</li>
+            <li><strong>Move it any time.</strong> Export InstaticKit to an encrypted file and import it on another server; the sites don't move.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="roadmap">
+      <div class="wrap">
+        <p class="kicker">Roadmap</p>
+        <h2>What comes next</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <h3>Soon after launch</h3>
+            <ul>
+              <li>Two-factor sign-in</li>
+              <li>Scheduled and off-site Docker backups, and a backup before each update</li>
+              <li>Uptime checks and notifications</li>
+              <li>Email for invitations and password resets</li>
+              <li>Updating InstaticKit from the dashboard</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Planned</h3>
+            <ul>
+              <li>Cost per site</li>
+              <li>Postgres sites on Render</li>
+              <li>One-click installs from cloud marketplaces</li>
+              <li>A plugin library across sites</li>
+              <li>API tokens and a CLI, single sign-on, metrics</li>
+            </ul>
+          </article>
+        </div>
+        <p class="more"><a href="https://github.com/AkivaMajowka/instatickit/blob/main/ROADMAP.md">The full roadmap</a>, and what's not planned. No dates: it follows what people running it need.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="docs">
+      <div class="wrap">
+        <p class="kicker">Open source</p>
+        <h2>Read it, run it, change it</h2>
+        <p class="section-lede">InstaticKit is Apache-2.0 licensed and developed in the open. Bug reports, fixes, docs and tests are welcome.</p>
+        <div class="links">
+          <a href="https://github.com/AkivaMajowka/instatickit/blob/main/docs/self-hosting.md"><strong>Self-hosting</strong><span>Install, configure, upgrade, back up, move</span></a>
+          <a href="https://github.com/AkivaMajowka/instatickit/blob/main/ARCHITECTURE.md"><strong>Architecture</strong><span>The pieces and the decisions behind them</span></a>
+          <a href="https://github.com/AkivaMajowka/instatickit/blob/main/SECURITY.md"><strong>Security</strong><span>What it's trusted with, and how to report a problem</span></a>
+          <a href="https://github.com/AkivaMajowka/instatickit/blob/main/CONTRIBUTING.md"><strong>Contributing</strong><span>Set up, run the checks, open a pull request</span></a>
+          <a href="https://github.com/AkivaMajowka/instatickit/blob/main/docs/api.md"><strong>API and database</strong><span>How the dashboard API and schema fit together</span></a>
+          <a href="https://github.com/AkivaMajowka/instatickit"><strong>GitHub</strong><span>Code, issues, discussions and releases</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>InstaticKit · Apache-2.0 <a class="icon-link" href="https://github.com/AkivaMajowka/instatickit" aria-label="InstaticKit on GitHub" title="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a></p>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>

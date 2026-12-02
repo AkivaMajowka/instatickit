@@ -1,0 +1,10 @@
+# Run a published agent release on an extra server, instead of building it:
+#
+#   INSTATICKIT_VERSION=0.1.0 INSTATICKIT_URL=https://instatickit.example.com docker compose \
+#     -f deploy/agent-compose.yml -f deploy/agent-compose.release.yml up -d
+#
+# Use the same version as InstaticKit itself.
+services:
+  agent:
+    image: ${INSTATICKIT_IMAGE_REPOSITORY:-ghcr.io/akivamajowka}/instatickit-agent:${INSTATICKIT_VERSION:?set INSTATICKIT_VERSION to InstaticKit's version, for example 0.1.0}
+    pull_policy: missing

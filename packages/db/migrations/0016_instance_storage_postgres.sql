@@ -1,0 +1,2 @@
+ALTER TABLE "instance_storage" DROP CONSTRAINT "instance_storage_role_check";--> statement-breakpoint
+ALTER TABLE "instance_storage" ADD CONSTRAINT "instance_storage_role_check" CHECK ("instance_storage"."role" in ('data', 'uploads', 'storage', 'postgres'));

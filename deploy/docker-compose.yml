@@ -1,0 +1,150 @@
+# InstaticKit self-host stack. See docs/self-hosting.md.
+#
+#   cp deploy/.env.example deploy/.env    # then fill in the values
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+#
+# Services:
+#   postgres  InstaticKit's own database. Reachable only from app and worker.
+#   app       API and dashboard. No Docker access.
+#   worker    Runs operations. No Docker access; it talks to hosts through agents,
+#             and to hosting providers (Railway) over their APIs.
+#   agent     The only component with the Docker socket. It creates the edge
+#             proxy (Caddy, container "instatickit-edge", ports 80/443) that serves
+#             InstaticKit's hostname and every site, and it runs this server's sites.
+name: instatickit
+
+x-security: &security
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: postgres:16.15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: instatickit
+      POSTGRES_DB: instatickit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U instatickit -d instatickit"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    <<: *security
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: instatickit:local
+    # Built here, never pulled: there is no published instatickit image to pull.
+    pull_policy: build
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://instatickit:${POSTGRES_PASSWORD}@postgres:5432/instatickit
+      INSTATICKIT_MASTER_KEY: ${INSTATICKIT_MASTER_KEY:?set INSTATICKIT_MASTER_KEY in deploy/.env}
+      INSTATICKIT_PUBLIC_ORIGIN: ${INSTATICKIT_PUBLIC_ORIGIN:-https://${INSTATICKIT_HOSTNAME:?set INSTATICKIT_HOSTNAME in deploy/.env}}
+      INSTATICKIT_SETUP_TOKEN: ${INSTATICKIT_SETUP_TOKEN:-}
+      # The edge proxy reaches the app over this network; believe its X-Forwarded-For.
+      INSTATICKIT_TRUSTED_PROXY_CIDRS: ${INSTATICKIT_EDGE_SUBNET:-172.31.250.0/24}
+      # The agent on this server writes it; showing it is how that agent connects by itself.
+      INSTATICKIT_LOCAL_AGENT_SECRET_FILE: /run/instatickit-local/secret
+    volumes:
+      - local-agent:/run/instatickit-local:ro
+    # Loopback only: for SSH tunnels and recovery. The public path is the edge proxy.
+    ports:
+      - "127.0.0.1:${INSTATICKIT_PORT:-8080}:8080"
+    networks: [internal, edge]
+
+  worker:
+    <<: *security
+    # Same image as app. Its own build section, so a fresh install never tries
+    # to pull instatickit:local from a registry (Compose may resolve services in parallel).
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: instatickit:local
+    pull_policy: build
+    command: ["bun", "run", "apps/worker/src/index.ts"]
+    depends_on:
+      # The app applies database migrations at boot; the worker expects them.
+      app:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://instatickit:${POSTGRES_PASSWORD}@postgres:5432/instatickit
+      INSTATICKIT_MASTER_KEY: ${INSTATICKIT_MASTER_KEY}
+      INSTATICKIT_EDGE_TLS: ${EDGE_TLS:-acme}
+      INSTATICKIT_ACME_EMAIL: ${ACME_EMAIL:-}
+      WORKER_HEARTBEAT_FILE: /tmp/worker-heartbeat
+    # Healthy while the worker loop keeps touching its heartbeat file.
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const s = require('node:fs').statSync('/tmp/worker-heartbeat'); process.exit(Date.now() - s.mtimeMs < 60000 ? 0 : 1)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    # internal: the database. egress: outbound only, to hosting providers' APIs (Railway).
+    networks: [internal, egress]
+
+  agent:
+    build:
+      context: ..
+      dockerfile: deploy/agent.Dockerfile
+    image: instatickit-agent:local
+    pull_policy: build
+    # A fixed name: the agent joins the edge network by it to reach the probe listener.
+    container_name: instatickit-agent
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      INSTATICKIT_URL: http://app:8080
+      AGENT_CONTAINER_NAME: instatickit-agent
+      EDGE_PROBE_ADDR: instatickit-edge:8099
+      INSTATICKIT_HOSTNAME: ${INSTATICKIT_HOSTNAME}
+      INSTATICKIT_UPSTREAM: app:8080
+      INSTATICKIT_NETWORK: instatickit
+      EDGE_TLS: ${EDGE_TLS:-acme}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      EDGE_HTTP_PORT: ${EDGE_HTTP_PORT:-80}
+      EDGE_HTTPS_PORT: ${EDGE_HTTPS_PORT:-443}
+      EDGE_PROBE_PORT: ${EDGE_PROBE_PORT:-8099}
+      ALLOW_DATA_DELETION: ${ALLOW_DATA_DELETION:-false}
+      # Shared with the app only: the agent connects this server by itself once set up.
+      AGENT_LOCAL_SECRET_DIR: /var/lib/instatickit-local
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - agent-state:/var/lib/instatickit-agent
+      - local-agent:/var/lib/instatickit-local
+      # Read-only, for the free-disk check. The socket already grants far more than this.
+      - /var/lib/docker:/var/lib/docker:ro
+    networks: [edge]
+
+volumes:
+  pgdata:
+  agent-state:
+  # The agent's local secret, mounted by the agent (writes it) and the app (reads it) only.
+  local-agent:
+
+networks:
+  # Postgres is reachable only from app and worker.
+  internal:
+    internal: true
+  # Outbound access for the worker, to hosting providers' APIs. Nothing listens on it.
+  egress: {}
+  # App, agent and the edge proxy. A fixed name and subnet: the agent attaches
+  # the proxy to it by name, and the app trusts proxy headers from the subnet.
+  edge:
+    name: instatickit
+    ipam:
+      config:
+        - subnet: ${INSTATICKIT_EDGE_SUBNET:-172.31.250.0/24}

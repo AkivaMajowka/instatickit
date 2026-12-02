@@ -1,0 +1,24 @@
+# Postgres for local development and tests only. Not for self-hosting;
+# see docker-compose.yml in this directory for that.
+name: instatickit-dev
+
+services:
+  postgres:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_USER: instatickit
+      POSTGRES_PASSWORD: instatickit_dev
+      POSTGRES_DB: instatickit_dev
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - dev_pgdata:/var/lib/postgresql/data
+      - ./dev-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U instatickit -d instatickit_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  dev_pgdata:

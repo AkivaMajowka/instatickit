@@ -1,0 +1,1 @@
+ALTER TABLE "domains" ADD COLUMN "dns_records_json" jsonb DEFAULT '[]'::jsonb NOT NULL;

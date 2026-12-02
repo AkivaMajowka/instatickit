@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+
+# Local environment. .env.example and .env.test hold placeholders only.
+.env
+.env.local
+deploy/.env
+deploy/agent.env
+
+# Local dev server logs
+.tmp/
