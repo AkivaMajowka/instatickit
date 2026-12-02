@@ -31,8 +31,9 @@ Docker socket access is equivalent to root on the host. With the agent:
 3. `enroll` generates an Ed25519 key pair and signs the enrollment request with the new key,
    which proves possession. InstaticKit binds the public key to the host. The private key stays
    in `$AGENT_STATE_DIR/agent.json` (mode `0600`).
-4. Revoking the host locks the agent out on its next request and cancels its pending commands.
-   Nothing on the host is deleted.
+4. Removing the host (**Remove** on its card, `revoke` in the API) locks the agent out on its
+   next request and cancels its pending commands. An unused token stops working too. Nothing on
+   the host is deleted.
 5. **Reconnect:** an owner or admin can issue a token for an enrolled host too. Enrolling with
    it (`enroll --replace`, then a restart) binds a new key to the same host, so its sites stay
    attached; the old key stops working.
