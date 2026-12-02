@@ -1,6 +1,7 @@
 # 13. Update InstaticKit from the dashboard, through the agent on its own server
 
-**Status:** proposed, 2026-12-03
+**Status:** proposed, 2026-12-03; not being built yet. Settings → Updates shows the command to run
+instead.
 
 ## Context
 Updating means running the install script again over SSH. It should be a button. Only the agent
@@ -35,9 +36,17 @@ A button in Settings, for the owner only, after entering the password again. Nev
 ## Consequences
 - A compromised InstaticKit could make the agent install a newer official release. It could not
   choose an image, a script, a path or an older version.
+- The owner check and the password are the dashboard's. The agent can't tell whether the owner
+  really asked, so a compromised InstaticKit skips both.
+- "Official" rests on GitHub: releases aren't signed, and a tag can be moved. Sign releases, and
+  have the agent check the signature, before building this.
 - The helper is as powerful as the agent itself, for as long as it runs.
 - The release workflow and the Docker Hub image behind the pinned digest become part of what
   installs trust. Moving the digest is an agent release.
 - The first version with the button still has to be reached by hand.
 - Rolling back loses what was written to InstaticKit's database during the failed update, which
   the dashboard says before it starts. Sites and their data are not touched.
+
+## When to build it
+Once people ask for it, releases are signed, and several real upgrades between releases have gone
+well. Until then the riskiest code in the project would serve very few people.
