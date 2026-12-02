@@ -9,7 +9,7 @@ import { statfs } from "node:fs/promises";
 import { DockerApiError, normalizeArchitecture, type DockerApi } from "./docker";
 import { MANAGED_FILTER, isManaged } from "./policy";
 
-export const AGENT_VERSION = "0.1.0";
+export const AGENT_VERSION = "0.1.1";
 
 /** Docker Engine 20.10 (API 1.41) is the oldest the agent supports. */
 const MIN_API_VERSION = [1, 41] as const;

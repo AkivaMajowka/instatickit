@@ -4,7 +4,7 @@ Notable changes to InstaticKit. The format follows [Keep a Changelog](https://ke
 and versions follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may
 include breaking changes; they're listed under **Upgrading**.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-03
 
 ### Hosting
 - Remove a Docker server whose agent never connected. **Revoke** on a server's card is now
