@@ -19,7 +19,8 @@ changes, which the changelog lists under **Upgrading**.
 ## Steps
 
 1. In a pull request:
-   - set `"version"` in the root `package.json` to `X.Y.Z`;
+   - set `"version"` in the root `package.json` to `X.Y.Z`, and the same in `apps/agent/package.json`
+     and `AGENT_VERSION` (`apps/agent/src/inspect.ts`), which the agent reports;
    - in `CHANGELOG.md`, give the version's section today's date (`## [X.Y.Z] - YYYY-MM-DD`)
      and add **Upgrading** steps if anything beyond `up -d` is needed;
    - make sure the docs match what ships.
