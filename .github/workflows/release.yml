@@ -101,7 +101,7 @@ jobs:
           {
             echo
             echo "**Images:** \`ghcr.io/$owner/instatickit:$VERSION\`, \`ghcr.io/$owner/instatickit-agent:$VERSION\` (linux/amd64)."
-            echo "Install or upgrade: [docs/self-hosting.md](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/docs/self-hosting.md#upgrading)."
+            echo "Install or upgrade: [docs/self-hosting.md](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/docs/self-hosting.md#upgrade)."
           } >> notes.md
       - name: Publish
         env:

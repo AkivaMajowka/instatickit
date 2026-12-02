@@ -5,7 +5,7 @@
 #     --env-file deploy/.env up -d
 #
 # INSTATICKIT_VERSION in deploy/.env picks the release (for example 0.1.0). To upgrade, change it and
-# run the same command again. See docs/self-hosting.md#upgrading.
+# run the same command again. See docs/self-hosting.md#upgrade.
 services:
   app:
     image: ${INSTATICKIT_IMAGE_REPOSITORY:-ghcr.io/akivamajowka}/instatickit:${INSTATICKIT_VERSION:?set INSTATICKIT_VERSION in deploy/.env, for example 0.1.0}
