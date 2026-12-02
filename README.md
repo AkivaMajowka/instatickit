@@ -16,6 +16,8 @@ manage each one by hand.
 > **Status: beta (0.1).** It runs real sites, and every change is tested in CI against the real
 > Instatic image. Expect rough edges, and keep backups. InstaticKit is an independent project.
 
+https://github.com/user-attachments/assets/7fdbd3fc-42be-42d1-9df8-edaa3e7070a0
+
 ## What it does
 
 | | Docker server | Railway | Render |
