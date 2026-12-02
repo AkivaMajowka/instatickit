@@ -18,6 +18,7 @@ import { ChangePasswordForm } from "../components/AccountPanel";
 import { ExportForm } from "../components/ExportPanel";
 import { ImportForm } from "../components/ImportPanel";
 import { InstaticKitAddress } from "../components/InstaticKitAddress";
+import { Updates } from "../components/Updates";
 import { ConfirmDialog, CopyField, Facts, Field, FormError, Modal, PageHeader, SelectField } from "../components/ui";
 import { useResource, useSubmit } from "../hooks";
 import { useSession } from "../session";
@@ -400,6 +401,7 @@ const SECTIONS = [
   { id: "workspace", label: "Workspace", description: "The workspace's name and the base domain for Docker sites." },
   { id: "members", label: "Members", description: "The people who can use this workspace." },
   { id: "address", label: "InstaticKit's address", description: "The domain you open InstaticKit at." },
+  { id: "updates", label: "Updates", description: "InstaticKit's own version, and how to update it." },
   { id: "backup", label: "Back up & move", description: "Export InstaticKit to a file, or import another one." },
 ] as const;
 
@@ -424,6 +426,7 @@ export function Settings() {
           {current.id === "workspace" && <WorkspaceForm />}
           {current.id === "members" && <Members />}
           {current.id === "address" && <InstaticKitAddress />}
+          {current.id === "updates" && <Updates />}
           {current.id === "backup" && <BackUpAndMove />}
         </div>
       </div>

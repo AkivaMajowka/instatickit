@@ -69,7 +69,7 @@ All under `/api/v1`. "Op" marks routes that start an operation.
 | Operations and activity | `GET /operations`, `GET /operations/:id`, `POST /operations/:id/retry`, `POST /operations/:id/cancel`, `GET /activity` |
 | InstaticKit's address | `GET /instatickit/addresses`, `POST /instatickit/domains` (Op), `POST /instatickit/domains/:id/check` (Op), `POST /instatickit/domains/:id/remove` (Op), `POST /instatickit/primary-address` |
 | Moving InstaticKit | `POST /export`, `POST /import` |
-| Instatic releases | `GET /instatic/releases` |
+| Releases | `GET /instatic/releases`, `GET /instatickit/update` |
 
 Outside `/api/v1`: `GET /healthz` (checks the database) and the dashboard's static files.
 

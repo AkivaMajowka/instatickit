@@ -389,6 +389,9 @@ export const restoreBackupRequestSchema = z.object({
 export type InstaticReleaseDto = { version: string; publishedAt: string; url: string };
 export type InstaticReleasesResponse = { items: InstaticReleaseDto[]; latest: string | null; checkedAt: string; error: string | null };
 
+/** Whether a newer InstaticKit is out. `latest` is null when it's unknown (GitHub couldn't be reached). */
+export type InstaticKitUpdateResponse = { current: string; latest: InstaticReleaseDto | null; available: boolean; error: string | null };
+
 /** A disk snapshot the provider took itself (Render: daily, kept 7 days). */
 export type ProviderSnapshotDto = { key: string; createdAt: string };
 export type ProviderSnapshotsResponse = { items: ProviderSnapshotDto[]; reason: string | null };

@@ -1,9 +1,10 @@
-import { can, type InstaticReleasesResponse } from "@instatickit/shared";
+import { can, type InstaticKitUpdateResponse, type InstaticReleasesResponse } from "@instatickit/shared";
 import { Hono } from "hono";
 import { assertAllowed } from "../http";
 import type { AppDeps, AppEnv } from "../types";
+import { instaticKitVersion } from "../version";
 
-const RELEASES_API = "https://api.github.com/repos/CoreBunch/Instatic/releases?per_page=30";
+const releasesApi = (repo: string) => `https://api.github.com/repos/${repo}/releases?per_page=30`;
 const FRESH_MS = 60 * 60_000;
 const RETRY_MS = 5 * 60_000;
 
@@ -20,22 +21,26 @@ export function compareVersions(left: string, right: string): number {
   return 0;
 }
 
+/** Is `latest` newer than `current`? A pre-release is older than the release it leads to. */
+export function isNewer(latest: string, current: string): boolean {
+  const [core = current, pre] = current.split("-", 2);
+  const difference = compareVersions(latest, core);
+  return difference > 0 || (difference === 0 && pre !== undefined);
+}
+
 /**
- * Instatic's published releases, so the dashboard can say which sites are
- * behind and offer the newest version (feasibility doc §26). Read from GitHub's
- * public API (no credentials, nothing about the workspace is sent) and cached
- * for an hour; when GitHub can't be reached the list is empty and the UI falls
- * back to typing a version.
+ * A repository's published releases, read from GitHub's public API (no
+ * credentials, nothing about the workspace is sent) and cached for an hour.
+ * When GitHub can't be reached the list is empty, or the last good one.
  */
-export function releaseRoutes({ releasesFetch, log }: AppDeps) {
-  const routes = new Hono<AppEnv>();
+function releaseList({ releasesFetch, log }: AppDeps, product: string, repo: string) {
   let cache: Cache | null = null;
   let pending: Promise<InstaticReleasesResponse> | null = null;
 
   async function load(): Promise<InstaticReleasesResponse> {
     const checkedAt = new Date().toISOString();
     try {
-      const response = await (releasesFetch ?? fetch)(RELEASES_API, {
+      const response = await (releasesFetch ?? fetch)(releasesApi(repo), {
         headers: { accept: "application/vnd.github+json", "user-agent": "instatickit" },
         signal: AbortSignal.timeout(8_000),
       });
@@ -49,22 +54,45 @@ export function releaseRoutes({ releasesFetch, log }: AppDeps) {
       cache = { body, until: Date.now() + FRESH_MS };
       return body;
     } catch (error) {
-      log.warn("instatic releases unavailable", { error: error instanceof Error ? error.message : String(error) });
+      log.warn(`${product} releases unavailable`, { error: error instanceof Error ? error.message : String(error) });
       // Keep the last good list if there is one; try again in a few minutes either way.
-      const body = cache?.body ?? { items: [], latest: null, checkedAt, error: "Couldn't reach GitHub to check for Instatic releases." };
+      const body = cache?.body ?? { items: [], latest: null, checkedAt, error: `Couldn't reach GitHub to check for ${product} releases.` };
       cache = { body, until: Date.now() + RETRY_MS };
       return body;
     }
   }
 
-  routes.get("/instatic/releases", async (c) => {
-    const { role } = c.get("auth");
-    assertAllowed(can(role, "projects:read"));
-    if (cache && cache.until > Date.now()) return c.json(cache.body);
+  return async (): Promise<InstaticReleasesResponse> => {
+    if (cache && cache.until > Date.now()) return cache.body;
     pending ??= load().finally(() => {
       pending = null;
     });
-    return c.json(await pending);
+    return pending;
+  };
+}
+
+/**
+ * Instatic's releases, so the dashboard can say which sites are behind and offer
+ * the newest version (feasibility doc §26), and whether InstaticKit itself is
+ * behind. Both only inform: nothing here installs anything.
+ */
+export function releaseRoutes(deps: AppDeps) {
+  const routes = new Hono<AppEnv>();
+  const instatic = releaseList(deps, "Instatic", "CoreBunch/Instatic");
+  const instaticKit = releaseList(deps, "InstaticKit", "AkivaMajowka/instatickit");
+
+  routes.get("/instatic/releases", async (c) => {
+    assertAllowed(can(c.get("auth").role, "projects:read"));
+    return c.json(await instatic());
+  });
+
+  routes.get("/instatickit/update", async (c) => {
+    assertAllowed(can(c.get("auth").role, "workspace:read"));
+    const { items, error } = await instaticKit();
+    const { version: current } = instaticKitVersion();
+    const latest = items[0] ?? null;
+    const body: InstaticKitUpdateResponse = { current, latest, available: latest !== null && isNewer(latest.version, current), error };
+    return c.json(body);
   });
 
   return routes;

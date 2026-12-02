@@ -4,6 +4,12 @@ Notable changes to InstaticKit. The format follows [Keep a Changelog](https://ke
 and versions follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may
 include breaking changes; they're listed under **Upgrading**.
 
+## [Unreleased]
+
+### InstaticKit
+- **Settings → Updates** says when a newer InstaticKit is out, with the release notes and the
+  command to run. The account menu shows it too.
+
 ## [0.1.1] - 2026-12-03
 
 ### Hosting
