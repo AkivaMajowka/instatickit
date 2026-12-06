@@ -133,7 +133,7 @@ export function NewProject() {
       <form className="panel wizard" onSubmit={onSubmit} noValidate>
         <fieldset>
           <legend>1 · Name</legend>
-          <Field label="Project name" name="name" value={name} onChange={(event) => setName(event.target.value)} required error={fields.name} autoFocus placeholder="For example, Aurora Bakery" />
+          <Field label="Project name" name="name" value={name} onChange={(event) => setName(event.target.value)} required error={fields.name} autoFocus placeholder="For example, Aurora Bakery" hint="Once the site is set up, the project takes the name you give it in Instatic." />
           <Field
             label="Slug"
             name="slug"

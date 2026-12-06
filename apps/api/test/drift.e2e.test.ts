@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { activityEvents, hosts, instances } from "@instatickit/db";
-import { checkAll, startDriftChecks } from "@instatickit/drift";
+import { activityEvents, environments, hosts, instances, projects } from "@instatickit/db";
+import { checkAll, readInstaticName, startDriftChecks, syncProjectName } from "@instatickit/drift";
 import { quietLogger } from "@instatickit/operations/testing";
 import type { CreateProjectResponse, InstanceDto, OperationDto, ProjectDto, ProviderConnectionDto } from "@instatickit/shared";
 import { eq, sql } from "drizzle-orm";
@@ -15,6 +15,8 @@ beforeEach(truncateAll);
 afterEach(stopSystems);
 
 type Drift = InstanceDto["drift"];
+
+const notFound = async () => new Response(null, { status: 404 });
 
 /** Checks until the result satisfies `done` (a heartbeat carries the host's latest inventory every 2 s in tests). */
 async function checkUntil(owner: TestClient, instanceId: string, done: (drift: Drift) => boolean, timeoutMs = 10_000): Promise<Drift> {
@@ -113,17 +115,115 @@ describe("a Docker site changed by hand on its server", () => {
     // While an operation is in flight its changes are intentional: no drift recorded.
     await db.update(instances).set({ driftState: "unchecked" }).where(eq(instances.id, site.id));
     const { operationId } = (await (await ctx.owner.post(`/api/v1/instances/${site.id}/stop`)).json()) as { operationId: string };
-    await checkAll({ db, secretBox: TEST_SECRET_BOX });
+    await checkAll({ db, secretBox: TEST_SECRET_BOX, siteFetch: notFound });
     const [during] = await db.select({ driftState: instances.driftState }).from(instances).where(eq(instances.id, site.id));
     expect(during?.driftState).toBe("unchecked");
     await settle(ctx.owner, operationId);
 
-    const stop = startDriftChecks({ db, secretBox: TEST_SECRET_BOX, intervalMs: 50 });
+    const stop = startDriftChecks({ db, secretBox: TEST_SECRET_BOX, intervalMs: 50, siteFetch: notFound });
     const deadline = Date.now() + 5_000;
     while (Date.now() < deadline && (await project(ctx.owner, site.projectId)).instance!.drift.state === "unchecked") await Bun.sleep(50);
     await stop();
     expect((await project(ctx.owner, site.projectId)).instance!.drift.state).toBe("drifted");
   }, 60_000);
+});
+
+describe("a project takes its name from its Instatic site", () => {
+  /** A site whose Instatic setup is finished and that is open to visitors. */
+  async function openSite(ctx: System) {
+    const site = await dockerSite(ctx);
+    await db.update(instances).set({ setupState: "acknowledged", status: "running" }).where(eq(instances.id, site.id));
+    const [row] = await db.select().from(instances).where(eq(instances.id, site.id));
+    return { ...site, instance: row! };
+  }
+  const named = (name: unknown) => {
+    const asked: string[] = [];
+    const siteFetch = async (url: string) => {
+      asked.push(url);
+      return Response.json({ name, faviconUrl: null });
+    };
+    return { asked, siteFetch };
+  };
+  const renames = async (projectId: string) =>
+    (await db.select().from(activityEvents).where(eq(activityEvents.projectId, projectId))).filter((event) => event.eventType === "project.renamed");
+
+  test("renaming the site in Instatic renames the project, once, and keeps its address", async () => {
+    const ctx = await system();
+    const site = await openSite(ctx);
+    const before = await project(ctx.owner, site.projectId);
+    const instatic = named("Alpha Hair Studio");
+
+    expect(await syncProjectName({ db, secretBox: TEST_SECRET_BOX, siteFetch: instatic.siteFetch }, site.instance)).toBe("Alpha Hair Studio");
+    expect(instatic.asked).toEqual([`${site.instance.publicUrl}/admin/api/cms/public-site`]);
+    const after = await project(ctx.owner, site.projectId);
+    expect(after.name).toBe("Alpha Hair Studio");
+    expect(after.slug).toBe(before.slug);
+    expect(after.instance!.hostname).toBe(before.instance!.hostname);
+    expect((await renames(site.projectId)).map((event) => event.summary)).toEqual(["Alpha is now Alpha Hair Studio: the site was renamed in Instatic."]);
+
+    // Nothing changed since: no second rename, no second entry in the activity log.
+    await checkAll({ db, secretBox: TEST_SECRET_BOX, siteFetch: instatic.siteFetch });
+    expect(await renames(site.projectId)).toHaveLength(1);
+  }, 60_000);
+
+  test("the periodic check picks up the new name", async () => {
+    const ctx = await system();
+    const site = await openSite(ctx);
+    await checkAll({ db, secretBox: TEST_SECRET_BOX, siteFetch: named("Beta").siteFetch });
+    expect((await project(ctx.owner, site.projectId)).name).toBe("Beta");
+  }, 60_000);
+
+  test("with no name to go by, the project keeps its own", async () => {
+    const ctx = await system();
+    const site = await openSite(ctx);
+    const deps = (siteFetch: (url: string) => Promise<Response>) => ({ db, secretBox: TEST_SECRET_BOX, siteFetch });
+    const answers: [string, (url: string) => Promise<Response>][] = [
+      ["not named yet", named("My Site").siteFetch],
+      ["fresh install, no site yet", named(null).siteFetch],
+      ["blank", named("   ").siteFetch],
+      ["older Instatic", notFound],
+      ["the holding page", async () => new Response("<!doctype html>", { status: 403, headers: { "Content-Type": "text/html" } })],
+      ["not JSON", async () => new Response("<!doctype html>", { status: 200 })],
+      ["a redirect", async () => new Response(null, { status: 302, headers: { Location: "https://elsewhere.example" } })],
+      ["unreachable", async () => Promise.reject(new TypeError("fetch failed"))],
+    ];
+    for (const [why, siteFetch] of answers) {
+      expect([why, await syncProjectName(deps(siteFetch), site.instance)]).toEqual([why, null]);
+    }
+    expect((await project(ctx.owner, site.projectId)).name).toBe("Alpha");
+    expect(await renames(site.projectId)).toHaveLength(0);
+  }, 60_000);
+
+  test("a site still being set up, or stopped, isn't asked", async () => {
+    const ctx = await system();
+    const site = await openSite(ctx);
+    const instatic = named("Gamma");
+    const deps = { db, secretBox: TEST_SECRET_BOX, siteFetch: instatic.siteFetch };
+    expect(await syncProjectName(deps, { ...site.instance, setupState: "gated" })).toBeNull();
+    expect(await syncProjectName(deps, { ...site.instance, status: "stopped" })).toBeNull();
+    expect(await syncProjectName(deps, { ...site.instance, publicUrl: null })).toBeNull();
+    expect(instatic.asked).toEqual([]);
+  }, 60_000);
+
+  test("only the main environment's site names the project", async () => {
+    const ctx = await system();
+    const site = await openSite(ctx);
+    const [staging] = await db
+      .insert(environments)
+      .values({ workspaceId: site.instance.workspaceId, projectId: site.projectId, name: "staging", environmentType: "staging", isDefault: false })
+      .returning();
+    const instatic = named("Alpha (staging copy)");
+    expect(await syncProjectName({ db, secretBox: TEST_SECRET_BOX, siteFetch: instatic.siteFetch }, { ...site.instance, environmentId: staging!.id })).toBeNull();
+    expect(instatic.asked).toEqual([]);
+    const [row] = await db.select({ name: projects.name }).from(projects).where(eq(projects.id, site.projectId));
+    expect(row?.name).toBe("Alpha");
+  }, 60_000);
+
+  test("the name is tidied: spaces collapsed, and cut to the longest name a project can have", async () => {
+    const fetchName = (name: string) => async () => Response.json({ name });
+    expect(await readInstaticName(fetchName("  Tom \n Hairs  "), "https://tom.example")).toBe("Tom Hairs");
+    expect(await readInstaticName(fetchName("x".repeat(300)), "https://tom.example")).toHaveLength(120);
+  });
 });
 
 describe("a Railway site changed in Railway's dashboard", () => {

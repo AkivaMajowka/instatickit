@@ -418,6 +418,12 @@ Railway's dashboard), the site's page says what is different and what to do: res
 recreate its container, or delete it when its data is gone. **Check again** on the site's page
 checks at once. Set `WORKER_DRIFT_INTERVAL_MS` on the worker to change how often.
 
+The same check reads each site's name from Instatic (`/admin/api/cms/public-site`, which its
+login screen uses, so no login is needed) and renames the project to match. Only the main
+environment's site counts, and only once its setup is finished and it's running. Until the site
+has a name of its own, the project keeps the one it was created with; Instatic's suggested
+"My Site" doesn't count. The slug, and the address made from it, never change.
+
 ## Custom domains
 
 Every site keeps its default address (`<slug>.sites.example.com`). On a project's page,
