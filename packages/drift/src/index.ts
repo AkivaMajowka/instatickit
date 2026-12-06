@@ -1,4 +1,4 @@
-import { activityEvents, hosts, instanceStorage, instances, operations, providerConnections, type Db } from "@instatickit/db";
+import { activityEvents, environments, hosts, instanceStorage, instances, operations, projects, providerConnections, type Db } from "@instatickit/db";
 import { ProviderError, RailwayClient, RenderClient, railwayDeploymentStopped } from "@instatickit/providers";
 import { encryptionContext, type Logger, type SecretBox } from "@instatickit/security";
 import type { DriftProblem, DriftState, HostInventoryItem } from "@instatickit/shared";
@@ -20,6 +20,8 @@ export type DriftDeps = {
   renderFetch?: typeof fetch;
   /** A host inventory older than this can't be trusted (the agent may be offline). */
   inventoryMaxAgeMs?: number;
+  /** Requests to the sites themselves (their name); the network by default. */
+  siteFetch?: (url: string) => Promise<Response>;
 };
 
 export type Observation = { state: DriftState; detail: string | null; problems: DriftProblem[] };
@@ -289,8 +291,72 @@ export async function checkAll(deps: DriftDeps, log?: Logger): Promise<number> {
     } catch (error) {
       log?.warn("could not check a site for outside changes", { instanceId: instance.id, error: error instanceof Error ? error.message : String(error) });
     }
+    try {
+      await syncProjectName(deps, instance);
+    } catch (error) {
+      log?.warn("could not read a site's name", { instanceId: instance.id, error: error instanceof Error ? error.message : String(error) });
+    }
   }
   return checked;
+}
+
+/** Where Instatic tells anyone its site's name: its login screen shows it, so no login is needed. */
+export const INSTATIC_PUBLIC_SITE_PATH = "/admin/api/cms/public-site";
+
+/** What Instatic's setup wizard suggests. A site still called that hasn't been named yet. */
+const INSTATIC_PLACEHOLDER_NAME = "My Site";
+
+/** The longest project name InstaticKit accepts. */
+const MAX_PROJECT_NAME = 120;
+
+/**
+ * The site's name as Instatic shows it, or null when there's none to go by:
+ * the site is still private (being set up), unreachable, not named yet, or
+ * runs an Instatic without this endpoint.
+ */
+export async function readInstaticName(siteFetch: (url: string) => Promise<Response>, publicUrl: string): Promise<string | null> {
+  const response = await siteFetch(new URL(INSTATIC_PUBLIC_SITE_PATH, publicUrl).toString()).catch(() => null);
+  if (!response || response.status !== 200) return null;
+  const body: unknown = await response.json().catch(() => null);
+  const raw = body && typeof body === "object" && "name" in body ? body.name : null;
+  if (typeof raw !== "string") return null;
+  const name = raw.replace(/\s+/g, " ").trim().slice(0, MAX_PROJECT_NAME).trim();
+  if (!name || name === INSTATIC_PLACEHOLDER_NAME) return null;
+  return name;
+}
+
+const defaultSiteFetch = (url: string) => fetch(url, { signal: AbortSignal.timeout(10_000), redirect: "manual" });
+
+/**
+ * Instatic is where a site is named, so a project takes its name from its
+ * site: the main environment's, once setup is finished and the site is open.
+ * Only the name changes; the slug, and the addresses made from it, stay.
+ * Returns the new name, or null when nothing changed.
+ */
+export async function syncProjectName(deps: DriftDeps, instance: InstanceRow): Promise<string | null> {
+  if (!instance.publicUrl || instance.setupState === "gated" || instance.status !== "running") return null;
+  const [row] = await deps.db
+    .select({ name: projects.name, isDefault: environments.isDefault, deletedAt: projects.deletedAt })
+    .from(projects)
+    .innerJoin(environments, eq(environments.id, instance.environmentId))
+    .where(eq(projects.id, instance.projectId));
+  if (!row || !row.isDefault || row.deletedAt) return null;
+  const name = await readInstaticName(deps.siteFetch ?? defaultSiteFetch, instance.publicUrl);
+  if (!name || name === row.name) return null;
+  const [renamed] = await deps.db
+    .update(projects)
+    .set({ name, updatedAt: new Date() })
+    .where(and(eq(projects.id, instance.projectId), eq(projects.name, row.name)))
+    .returning({ id: projects.id });
+  if (!renamed) return null;
+  await deps.db.insert(activityEvents).values({
+    workspaceId: instance.workspaceId,
+    projectId: instance.projectId,
+    eventType: "project.renamed",
+    summary: `${row.name} is now ${name}: the site was renamed in Instatic.`,
+    metadataJson: { instanceId: instance.id, from: row.name, to: name },
+  });
+  return name;
 }
 
 /** Arbitrary but fixed: one InstaticKit worker at a time runs the periodic check. */

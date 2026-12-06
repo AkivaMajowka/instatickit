@@ -6,6 +6,11 @@ include breaking changes; they're listed under **Upgrading**.
 
 ## [Unreleased]
 
+### Sites
+- A project takes its name from its site in Instatic. Rename the site there and InstaticKit
+  follows within five minutes; the activity log notes it. The slug and the site's address don't
+  change.
+
 ### InstaticKit
 - **Settings → Updates** says when a newer InstaticKit is out, with the release notes and the
   command to run. The account menu shows it too.

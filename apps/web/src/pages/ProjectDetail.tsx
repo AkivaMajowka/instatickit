@@ -425,6 +425,25 @@ function Actions({ project, instance, onQueued }: { project: ProjectDto; instanc
 }
 
 /** One option of a radio group, laid out like a checkbox with a hint. */
+/** The name is Instatic's: there's nothing to edit here, so say where it changes. */
+function ProjectName({ project }: { project: ProjectDto }) {
+  return (
+    <section className="panel">
+      <h2>Name</h2>
+      <Facts
+        items={[
+          ["Name", project.name],
+          ["Slug", <span className="mono">{project.slug}</span>],
+        ]}
+      />
+      <p className="muted">
+        The name comes from Instatic. Rename the site there, and InstaticKit picks up the new name within five minutes. The slug, and the address
+        made from it, stay the same.
+      </p>
+    </section>
+  );
+}
+
 function RadioChoice({ name, checked, onChange, label, hint }: { name: string; checked: boolean; onChange: () => void; label: string; hint?: ReactNode }) {
   const id = useId();
   return (
@@ -795,6 +814,7 @@ export function ProjectDetail() {
         )}
         {tab === "settings" && (
           <div className="tab-body">
+            <ProjectName project={data} />
             {/* "deleting" with nothing in flight means a delete failed: keep the actions so it can be tried again. */}
             {instance && !(instance.status === "deleting" && instance.activeOperationId) ? (
               <Actions project={data} instance={instance} onQueued={onQueued} />
