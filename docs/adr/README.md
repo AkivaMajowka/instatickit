@@ -18,3 +18,4 @@ section is linked from each record. New significant decisions get a new record, 
 | [0010](0010-passphrase-export.md) | Move InstaticKit with a passphrase-encrypted export | Accepted |
 | [0011](0011-bring-in-without-changes.md) | Bring in existing sites without changing them | Accepted |
 | [0012](0012-apache-2.md) | Licence: Apache-2.0 | Accepted |
+| [0013](0013-update-from-dashboard.md) | Update InstaticKit from the dashboard, through the agent on its own server | Proposed |
