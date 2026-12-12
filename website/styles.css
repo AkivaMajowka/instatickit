@@ -65,7 +65,7 @@ p { margin: 0; }
   border-bottom: 1px solid var(--border-subtle);
 }
 .nav-inner { display: flex; align-items: center; gap: 24px; height: 60px; }
-.brand { font-weight: 650; font-size: 17px; text-decoration: none; letter-spacing: -0.01em; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 650; font-size: 17px; text-decoration: none; letter-spacing: -0.01em; }
 .nav nav { display: flex; gap: 20px; margin-left: auto; }
 .nav nav a { color: var(--text-muted); text-decoration: none; font-size: 15px; }
 .nav nav a:hover { color: var(--text-bright); }
