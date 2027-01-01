@@ -6,13 +6,13 @@
       "name": "instatickit",
       "devDependencies": {
         "@types/bun": "1.4.4",
-        "@types/node": "24.19.2",
+        "@types/node": "26.6.12",
         "typescript": "7.0.2",
       },
     },
     "apps/agent": {
       "name": "@instatickit/agent",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "bin": {
         "instatickit-agent": "src/index.ts",
       },
